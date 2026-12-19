@@ -1,0 +1,65 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{fontspec}\setsansfont{Fira Sans}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,enumitem,xcolor}
+\definecolor{OR}{HTML}{E65100}
+\usepackage[colorlinks,linkcolor=OR]{hyperref}
+\newcommand{\eps}{\varepsilon}
+\setlist{itemsep=1pt,topsep=2pt}
+\newcommand{\slide}[2]{\subsection*{\textcolor{OR}{#1}\hfill\normalfont\small #2}}
+\title{\textcolor{OR}{Speaker guide -- Group 5, Mathematical Biology}}
+\author{Predator--Prey with Simultaneous Immigration (Holling II)}
+\date{}
+\begin{document}\maketitle
+\textbf{Timing (15 min).} Core talk = slides 1--3, 5--17, 19--22, 24--25, 27--29 (25 slides, about 35 s each). Skip or go very fast on slides 4, 18, 23, 26 and 30; slides 31--32 are backups for questions only.
+
+\slide{Review (slides 3--7)}{about 3 min}
+\begin{itemize}
+\item \textbf{Say:} Lotka--Volterra has linear predation; Holling Type II adds handling time: $f=ax/(1+ahx)$, saturating at $1/h$. Satiation lets prey escape, so the coexistence equilibrium becomes unstable.
+\item Four mechanisms: Allee (low density hurts growth), fear (lower prey birth rate), cannibalism (predator: stabilizes, prey: can destabilize), immigration (stabilizing).
+\item \textbf{Gap:} Tahara et al.\ studied immigration in prey \emph{or} predator; both together was left open. We solve it for Type~II.
+\end{itemize}
+
+\slide{Model (slides 8--10)}{about 2 min}
+\begin{itemize}
+\item Model: $\dot x=rx-\frac{axy}{1+hx}+c_1$, $\dot y=\frac{bxy}{1+hx}-ny+c_2$.
+\item Scaling $x=u/h$, $y=(r/a)v$, $\tau=rt$ gives $\dot u=u-\frac{uv}{1+u}+\eps_1$, $\dot v=\beta\frac{uv}{1+u}-\delta v+\eps_2$ with $\beta=\frac b{hr},\ \delta=\frac nr,\ \eps_1=\frac{hc_1}r,\ \eps_2=\frac{ac_2}{r^2}$.
+\item Predator can invade iff $\beta>\delta$; $u_0=\delta/(\beta-\delta)$ is the prey level where predator growth equals death. Benchmark: $\beta=3,\delta=0.5,u_0=0.2$.
+\end{itemize}
+
+\slide{Analysis (slides 11--15)}{about 4 min}
+\begin{itemize}
+\item \textbf{Invariance:} on $u=0$, $\dot u=\eps_1>0$; on $v=0$, $\dot v=\eps_2>0$: orbits cannot leave the quadrant.
+\item \textbf{Baseline:} the only equilibrium is $(u_0,1+u_0)$, trace $u_0/(1+u_0)>0$: unstable focus; Dulac $B=\frac{1+u}{uv}$ gives divergence $1/v>0$: no cycle. Orbits spiral out.
+\item \textbf{Theorem 1:} equating nullclines gives a quadratic $g(u)$ with $g(0)<0<g(u_0)$ and negative product of roots: exactly one positive root in $(0,u_0)$.
+\item \textbf{Theorem 2:} $\det J=\frac{(\beta-\delta)u^{*2}+\delta\eps_1}{u^*(1+u^*)}>0$ always, so stability is decided by the trace: stable iff $\eps_1>u^*[(1+\beta-\delta)u^*-\delta]$. Equality = Hopf curve (explicit, parametrized by $u^*$).
+\item \textbf{Thresholds:} prey only needs $c_1>0.080$, predator only $c_2>0.071$; with both, the curve joins these points and lies only slightly below the straight line (nearly additive).
+\end{itemize}
+
+\slide{Numerics (slides 16--19)}{about 2 min}
+\begin{itemize}
+\item Orange nullcline: $\dot u=0$, arrows horizontal on it. Blue: $\dot v=0$, arrows vertical. Crossing = equilibrium.
+\item None: growing oscillation. Prey only / predator only (below thresholds): limit cycle. Both: spiral into $E^*=(0.165,1.342)$, eigenvalues $-0.031\pm0.647i$.
+\item Hopf is supercritical (numerically): cycle amplitude shrinks to 0 at the threshold; same attractor from near and far.
+\end{itemize}
+
+\slide{Open work (slides 20--27)}{about 3 min}
+\begin{itemize}
+\item $V=(u-u^*-u^*\ln\frac u{u^*})+\frac{1+u^*}{\beta}(v-v^*-v^*\ln\frac v{v^*})$. The weight $\frac{1+u^*}\beta$ kills the cross term $(u-u^*)(v-v^*)$.
+\item $\dot V=-(u-u^*)^2\big[\frac{\eps_1}{uu^*}-\frac{v^*}{(1+u)(1+u^*)}\big]-\frac{1+u^*}{\beta}\frac{\eps_2(v-v^*)^2}{vv^*}$; bracket $>0\iff u<\eps_1/u^*$. So if $\eps_1>u^{*2}$: stable with basin $\{V<c^*\}$.
+\item The benchmark is stable but \emph{not} covered by this sufficient condition ($0.025<0.027$): say this openly.
+\item Density-dependent case: $\eta_1=h^2c_1/r$, $\eta_2=a^2c_2/r^3$; existence by the intermediate value theorem; trace formula and closed-form Hopf curve; thresholds $0.0145$ and $0.0243$.
+\item Caveat slide: we could not reproduce stabilization by arbitrarily small single-species immigration; thresholds exist in our dimensionless model.
+\end{itemize}
+
+\section*{\textcolor{OR}{Likely questions}}
+\begin{enumerate}
+\item \textbf{Why log variables in the code?} Populations become tiny; integrating $\ln u,\ln v$ keeps them positive.
+\item \textbf{Is stability global?} Not proved. Numerically 150/150 random initial data converge; Lyapunov gives a guaranteed basin only. Listed as open.
+\item \textbf{Why does $\det J>0$ always?} Symbolic simplification gives a sum of positive terms; verified in \texttt{verify.py}.
+\item \textbf{Why no carrying capacity?} the model we study uses the Malthusian term $rx$ (as in the original model); this is why the baseline is unbounded and immigration is essential.
+\item \textbf{What if $\eps_2>\delta$ with $c_1=0$?} Prey go extinct ($v\to\eps_2/\delta$); checked numerically.
+\item \textbf{Is the Hopf supercritical?} Numerical evidence (amplitude $\to0$, no bistability); the first Lyapunov coefficient was not computed analytically.
+\end{enumerate}
+\end{document}

@@ -1,0 +1,526 @@
+% !TEX program = xelatex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Fira Sans}[Scale=0.97]
+\usepackage{amsmath,amssymb,booktabs,array,tikz}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{../figures/}}
+
+% ---------- orange theme (same layout as the "Coupled BVP" deck) ----------
+\definecolor{OrangeMain}{HTML}{E65100}
+\definecolor{OrangeDark}{HTML}{8F2D00}
+\definecolor{OrangeMid}{HTML}{BF4A00}
+\definecolor{OrangeLight}{HTML}{FFF3E0}
+\definecolor{BlueC}{HTML}{1565C0}
+\definecolor{GreenC}{HTML}{2E7D32}
+\usetheme{Madrid}
+\setbeamercolor{structure}{fg=OrangeMain}
+\setbeamercolor{palette primary}{bg=OrangeMain,fg=white}
+\setbeamercolor{palette secondary}{bg=OrangeMid,fg=white}
+\setbeamercolor{palette tertiary}{bg=OrangeDark,fg=white}
+\setbeamercolor{frametitle}{bg=OrangeMain,fg=white}
+\setbeamercolor{title}{bg=OrangeMain,fg=white}
+\setbeamercolor{block title}{bg=OrangeMain,fg=white}
+\setbeamercolor{block body}{bg=OrangeLight,fg=black}
+\setbeamercolor{block title alerted}{bg=OrangeDark,fg=white}
+\setbeamercolor{block body alerted}{bg=OrangeLight,fg=black}
+\setbeamercolor{block title example}{bg=GreenC,fg=white}
+\setbeamercolor{block body example}{bg=green!8,fg=black}
+\setbeamercolor{alerted text}{fg=OrangeDark}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sections/subsections in toc}[ball]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.2ex,leftskip=1.2em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+  \end{beamercolorbox}}
+\setbeamerfont{frametitle}{size=\large,series=\normalfont}
+\setbeamerfont{block title}{size=\small}
+\setbeamertemplate{footline}[infolines theme]
+\defbeamertemplate*{footline}{custom}{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.5ex,dp=1ex,center]{palette tertiary}\usebeamerfont{author in head/foot}Group 5 -- Awougno (lead)\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.50\paperwidth,ht=2.5ex,dp=1ex,center]{palette secondary}\usebeamerfont{title in head/foot}Predator--Prey: Holling II with Simultaneous Immigration\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.20\paperwidth,ht=2.5ex,dp=1ex,right,rightskip=1em]{palette primary}\usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\end{beamercolorbox}}%
+  \vskip0pt}
+\setbeamertemplate{footline}[custom]
+
+\newcommand{\E}{{E^{*}}}
+\newcommand{\us}{{u^{*}}}
+\newcommand{\vs}{{v^{*}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cmark}{\textcolor{GreenC}{\checkmark}}
+\renewcommand{\arraystretch}{1.15}
+
+\title[Holling II with Simultaneous Immigration]{Predator--Prey Models: A Review and the Holling Type~II System\\ with Immigration in Both Species}
+\subtitle{Mathematical Biology -- final project}
+\author[Group 5 -- Awougno (lead)]{Group 5\\[2pt] \normalsize Lead: AWOUGNO Kofi Yosua}
+\institute[CUI]{Department of Mathematics, COMSATS University Islamabad\\ Course Instructor: Dr.\ Ifthikar Ahmed}
+\date{21 December 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+%=====================================================================
+\section{Review of the article}
+\begin{frame}{From Lotka--Volterra to Holling responses}
+\begin{columns}[T]
+\column{.46\textwidth}
+\textbf{Lotka (1925) -- Volterra (1926):}
+\[\dot x=x(a-by),\qquad \dot y=y(-c+dx)\]
+$x$ prey, $y$ predator; predation is \alert{linear} in prey.\\[4pt]
+\textbf{Holling's functional responses} $f(x)$ = prey eaten per predator:
+\begin{itemize}\setlength\itemsep{1pt}
+\item Type I: $f(x)=ax$
+\item \textbf{Type II}: $f(x)=\dfrac{ax}{1+ahx}$
+\item Type III: $f(x)=\dfrac{ax^2}{1+ahx^2}$
+
+\end{itemize}
+\column{.54\textwidth}
+\includegraphics[width=\linewidth]{holling.png}\\[-4pt]
+{\scriptsize Illustrative curves. Type II (orange) is the response of the Rosenzweig-MacArthur model.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why handling time matters (Type II)}
+\begin{columns}[T]
+\column{.55\textwidth}
+A predator splits its time between \emph{searching} and \emph{handling}:
+\[ f = a x\,(1-hf)\ \Longrightarrow\ f(x)=\frac{ax}{1+ahx}.\]
+\begin{itemize}
+\item $a$: encounter rate per unit prey, \ \ $h$: handling time per prey
+\item Low prey: $f\approx ax$ (like Lotka--Volterra)
+\item High prey: $f\to 1/h$ -- the predator is \alert{satiated}
+\end{itemize}
+\column{.45\textwidth}
+\begin{block}{Consequence}
+Saturation lets prey escape at high density $\Rightarrow$ the coexistence equilibrium can become \alert{unstable} (oscillations).\\
+This is the key ingredient of our model.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The four mechanisms reviewed by Diz-Pita \& Otero-Espinar (2021)}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.5cm}p{4cm}p{5cm}p{3.5cm}}
+\toprule
+\textbf{Mechanism} & \textbf{Biological idea} & \textbf{Main qualitative effects} & \textbf{Typical tools}\\
+\midrule
+\textbf{Allee effect} & Low density $\Rightarrow$ poor reproduction. Strong ($m>0$) or weak ($m\le0$) & Can stabilize or destabilize; slower approach to equilibrium; extinction thresholds; up to two limit cycles (double Allee) & Jacobian, persistence, Dulac, blow-up, Hopf / Bogdanov--Takens\\
+\textbf{Fear effect} & Prey avoid predators $\Rightarrow$ lower birth rate, e.g.\ $\frac{1}{1+sy}$ & Lowers predator density; often stabilizing (type II, cooperation, refuge); not with Allee in the cited work & Routh--Hurwitz, Kolmogorov form, Lyapunov coefficients\\
+\textbf{Cannibalism} & Predators (or prey) eat conspecifics & Predator cannibalism stabilizes; \alert{prey} cannibalism can destabilize & Equilibria, local/global stability\\
+\textbf{Immigration} & Constant input of individuals & Dampens oscillations, stabilizes cycles & Li\'enard theory, linearization\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Immigration in predator--prey models: the starting point}
+Tahara et al.\ (2018) add immigration $C_1(x),C_2(y)$ to a Lotka--Volterra-type model:
+\[
+\dot x = rx-\frac{a x^{1+\alpha}y}{1+hx^{1+\alpha}}+C_1(x),\qquad
+\dot y = \frac{b x^{1+\alpha}y}{1+hx^{1+\alpha}}-ny+C_2(y)
+\]
+$h=\alpha=0$: Type~I\quad $h\neq0,\alpha=0$: \textbf{Type~II}\quad $h\neq0,\alpha>0$: Type~III.\\[3pt]
+Four small-immigration types: $(C_1,C_2)=(c_1,0),\ (c_1/x,0),\ (0,c_2),\ (0,c_2/y)$.
+\begin{block}{Reported conclusions}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Without immigration the positive equilibrium is unstable (Type~I: limit cycles; Type~II: no limit cycle).
+\item With small immigration it is reported stable; immigration \alert{stabilizes} cyclic populations.
+\item Earlier: Sugie--Saito (2012): constant prey immigration dampens the oscillations.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{The research gap}
+\begin{block}{What is known and what is missing}
+Immigration was studied in the \textbf{prey or the predator} population, one at a time. The case of immigration in \textbf{both species simultaneously} was \alert{left open}: only a numerical simulation is shown in the review.
+\end{block}
+\textbf{Our contribution -- Holling Type II, actually carried out:}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Formulation, non-dimensionalization, positivity, \textbf{unique} positive equilibrium
+\item \textbf{Exact} stability criterion and \textbf{closed-form Hopf curve} in the $(c_1,c_2)$-plane
+\item A \textbf{Lyapunov function} giving sufficient conditions and a basin estimate
+\item The \textbf{density-dependent} case $c_1/x,\ c_2/y$: existence, stability, Hopf curve
+\item Python verification of every statement
+\end{enumerate}
+\end{frame}
+
+%=====================================================================
+\section{Model formulation}
+\begin{frame}{Model and parameters}
+\[
+\frac{dx}{dt}=rx-\frac{axy}{1+hx}+c_1,\qquad
+\frac{dy}{dt}=\frac{bxy}{1+hx}-ny+c_2 .
+\]
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+\textbf{Par.} & \textbf{Biological role} & \textbf{Units}\\
+\midrule
+$r$ & intrinsic (Malthusian) growth rate of prey & time$^{-1}$\\
+$a$ & attack (encounter) rate of a predator & (time$\cdot$predator)$^{-1}$\\
+$h$ & handling time $\Rightarrow$ saturation level $1/h$ & prey$^{-1}$\\
+$b$ & conversion of captured prey into predator growth & (time$\cdot$prey)$^{-1}$\\
+$n$ & predator natural mortality & time$^{-1}$\\
+$c_1,\ c_2$ & constant immigration of prey, of predators & individuals/time\\
+\bottomrule
+\end{tabular}\\[4pt]
+Benchmark: $r=1,\ a=2,\ b=1.5,\ n=0.5,\ h=0.5$. No carrying capacity: without predators the prey grow exponentially.
+\end{frame}
+
+\begin{frame}{Non-dimensionalization}
+Scalings: \quad $x=\dfrac{u}{h},\quad y=\dfrac{r}{a}\,v,\quad \tau=rt$.
+\begin{align*}
+\frac{du}{d\tau}&=\frac{h}{r}\frac{dx}{dt}=\frac hr\Big[\frac{ru}{h}-\frac{a\frac uh\frac ra v}{1+u}+c_1\Big]=u-\frac{uv}{1+u}+\frac{hc_1}{r}\\
+\frac{dv}{d\tau}&=\frac{a}{r^2}\frac{dy}{dt}=\frac a{r^2}\Big[\frac{b\frac uh\frac ra v}{1+u}-\frac{nrv}{a}+c_2\Big]=\frac{b}{hr}\frac{uv}{1+u}-\frac nr v+\frac{ac_2}{r^2}
+\end{align*}
+\begin{block}{Dimensionless system (7 parameters $\to$ 4)}
+\[\boxed{\ \dot u=u-\frac{uv}{1+u}+\eps_1,\qquad \dot v=\beta\frac{uv}{1+u}-\delta v+\eps_2\ }\]
+$\beta=\dfrac{b}{hr},\quad \delta=\dfrac nr,\quad \eps_1=\dfrac{hc_1}{r},\quad \eps_2=\dfrac{ac_2}{r^2}$
+\end{block}
+\end{frame}
+
+\begin{frame}{Meaning of $\beta,\delta,\varepsilon_1,\varepsilon_2$ and the invasion threshold}
+\begin{columns}[T]
+\column{.55\textwidth}
+\begin{itemize}\setlength\itemsep{3pt}
+\item $\beta=\dfrac{b/h}{r}$: maximal predator gain / prey growth rate
+\item $\delta=\dfrac{n}{r}$: predator mortality / prey growth rate
+\item $\eps_1,\eps_2$: prey, predator immigration relative to the intrinsic dynamics
+\end{itemize}
+\column{.45\textwidth}
+\begin{block}{Invasion threshold}
+Per-capita predator growth is $\beta\frac{u}{1+u}-\delta$. It can be positive iff
+\[\beta>\delta,\qquad u_0=\frac{\delta}{\beta-\delta}.\]
+\end{block}
+\end{columns}
+\vspace{4pt}
+\textbf{Benchmark:}\quad $\beta=3,\ \ \delta=0.5,\ \ u_0=0.2$;\qquad $(c_1,c_2)=(0.05,0.05)\ \Rightarrow\ (\eps_1,\eps_2)=(0.025,\,0.1)$.
+\end{frame}
+
+%=====================================================================
+\section{Qualitative analysis}
+\begin{frame}{Positive invariance and well-posedness}
+\begin{columns}[T]
+\column{.58\textwidth}
+Vector field on the axes ($\eps_1,\eps_2>0$):
+\[u=0:\ \dot u=\eps_1>0,\qquad v=0:\ \dot v=\eps_2>0.\]
+\begin{itemize}
+\item Orbits can never leave $\mathbb R^2_+$: it is \alert{positively invariant}.
+\item No extinction equilibria: $(0,0)$, $(0,v)$, $(u,0)$ would need $\eps_1=0$ or $\eps_2=0$.
+\item $\dot u\le u+\eps_1$ and $\dot v\le\beta u+\eps_2$ $\Rightarrow$ solutions exist for all $t\ge0$.
+\end{itemize}
+\column{.42\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=.9,>=Stealth]
+\draw[->] (0,0)--(3.6,0) node[right]{$u$}; \draw[->] (0,0)--(0,3.1) node[above]{$v$};
+\foreach \x in {.5,1.2,1.9,2.6}{\draw[->,OrangeMain,thick] (\x,0)--(\x,.45);}
+\foreach \y in {.5,1.2,1.9,2.6}{\draw[->,BlueC,thick] (0,\y)--(.45,\y);}
+\node[OrangeMain] at (2.3,.85) {\scriptsize $\dot v=\eps_2>0$};
+\node[BlueC] at (1.25,2.2) {\scriptsize $\dot u=\eps_1>0$};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Baseline $\eps_1=\eps_2=0$: why immigration is needed}
+	\begin{itemize}
+		\item General Jacobian:
+		\[
+		J(u,v) = \begin{pmatrix}
+			1 - \dfrac{v}{(1+u)^2} & -\dfrac{u}{1+u} \\[10pt]
+			\dfrac{\beta v}{(1+u)^2} & \dfrac{\beta u}{1+u} - \delta
+		\end{pmatrix}.
+		\]
+		\item Origin $(0,0)$:
+		$J(0,0) = \begin{pmatrix} 1 & 0 \\ 0 & -\delta \end{pmatrix}$ $\Rightarrow$ \alert{saddle}. No prey-only equilibrium (no carrying capacity).
+		\item Coexistence ($\beta>\delta$): $\us = u_0 = \dfrac{\delta}{\beta-\delta},\ \vs = 1+\us$. At $E_0=(\us,\vs)$:
+		\[
+		J(E_0) = \begin{pmatrix}
+			\dfrac{\us}{1+\us} & -\dfrac{\us}{1+\us} \\[10pt]
+			\dfrac{\beta}{1+\us} & 0
+		\end{pmatrix}
+		\implies
+		\operatorname{tr} J = \frac{\us}{1+\us} > 0,\quad
+		\det J = \frac{\beta\us}{(1+\us)^2} > 0.
+		\]
+		Hence $E_0$ is an \alert{unstable focus} (for $\us < 4\beta$, i.e. $\Delta = \operatorname{tr}^2 J - 4\det J < 0$).
+		\item Dulac function $B = \dfrac{1+u}{uv}$: $\nabla\!\cdot(Bf) = \dfrac{1}{v} > 0$ $\Rightarrow$ \alert{no periodic orbit}.
+	\end{itemize}
+	\begin{block}{Conclusion}
+		Orbits spiral outwards with growing amplitude (prey and predator densities repeatedly collapse towards the axes) -- exactly what immigration must prevent.
+	\end{block}
+\end{frame}
+
+\begin{frame}{Equilibrium with immigration: existence and uniqueness}
+\begin{columns}[T]
+\column{.55\textwidth}
+Nullclines ($\eps_1,\eps_2>0$):
+\[v=\frac{(1+u)(u+\eps_1)}{u},\qquad v=\frac{\eps_2(1+u)}{\delta-(\beta-\delta)u}\]
+Equating them gives:
+\[g(u)=(\beta-\delta)u^2-\big[\delta-(\beta-\delta)\eps_1-\eps_2\big]u-\delta\eps_1=0.\]
+\begin{block}{Theorem 1}
+If $\beta>\delta$ and $\eps_1,\eps_2>0$ there is \textbf{exactly one} positive equilibrium $\E=(\us,\vs)$ with $0<\us<u_0$ and $\vs=\dfrac{(1+\us)(\us+\eps_1)}{\us}$.
+\end{block}
+\vspace{-3pt}{\scriptsize \emph{Proof.} $g(0)=-\delta\eps_1<0$ and $g(u_0)=\frac{\delta\eps_2}{\beta-\delta}>0$ give a root in $(0,u_0)$; the product of the roots, $-\frac{\delta\eps_1}{\beta-\delta}<0$, excludes a second positive root.}
+\column{.45\textwidth}
+\includegraphics[width=\linewidth]{equilibrium.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Jacobian at $E^*$ and the exact stability criterion}
+Using the steady-state identities $1-\frac{\vs}{1+\us}=-\frac{\eps_1}{\us}$ and $\beta\frac{\us}{1+\us}-\delta=-\frac{\eps_2}{\vs}$:
+\[
+J(\E)=\begin{pmatrix}\dfrac{\us+\eps_1}{1+\us}-\dfrac{\eps_1}{\us} & -\dfrac{\us}{1+\us}\\[8pt] \dfrac{\beta\vs}{(1+\us)^2} & -\dfrac{\eps_2}{\vs}\end{pmatrix}
+\]
+\[
+\operatorname{tr}J=\frac{(1+\beta-\delta)\us^2-\delta\us-\eps_1}{\us(1+\us)},\qquad
+\det J=\frac{(\beta-\delta)\us^2+\delta\eps_1}{\us(1+\us)}>0 .
+\]
+\begin{block}{Theorem 2 (exact criterion)}
+$\E$ is locally asymptotically stable $\iff$ $\eps_1>\eps_1^{H}(\us):=\us\big[(1+\beta-\delta)\us-\delta\big]$.\\
+Equality gives a Hopf bifurcation; below it $\E$ is unstable.
+\end{block}
+\end{frame}
+
+\begin{frame}{Closed-form Hopf curve and the single-species thresholds}
+\begin{columns}[T]
+\column{.52\textwidth}
+Hopf curve, parametrised by $\us\in\big(\tfrac{\delta}{1+\beta-\delta},u_0\big)$:
+\begin{align*}\eps_1&=\us\big[(1+\beta-\delta)\us-\delta\big]\\
+\eps_2&=\frac{(\us+\eps_1)\,(\delta-(\beta-\delta)\us)}{\us}\end{align*}
+\textbf{Special points (Benchmark):}
+\begin{itemize}\setlength\itemsep{1pt}
+\item prey only: stable iff $\eps_1>u_0^2$, i.e.\ $c_1>0.080$
+\item predator only: stable iff $\eps_2>\dfrac{\delta}{1+\beta-\delta}$, i.e.\ $c_2>0.071$ (and $\eps_2<\delta$)
+\end{itemize}
+The simultaneous threshold curve lies only \alert{slightly below} the straight line between these two points: the benefits are nearly additive.
+\column{.48\textwidth}
+\includegraphics[width=\linewidth]{thresholds.png}
+\end{columns}
+\end{frame}
+
+%=====================================================================
+\section{Numerical verification}
+\begin{frame}{Four immigration regimes (benchmark parameters)}
+\centering
+\includegraphics[width=\linewidth]{regimes.png}\\[-2pt]
+{\scriptsize Top: time series. Bottom: phase planes with vector field, nullclines, equilibrium ($\circ$ unstable, $\bullet$ stable) and trajectories. Axes in dimensionless units $u=hx$, $v=ay/r$.}
+\end{frame}
+
+\begin{frame}{How to read the plots -- and what each regime shows}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Regime} & \textbf{Equilibrium} & \textbf{Dynamics}\\
+\midrule
+None & unstable focus $(0.2,\,1.2)$ & growing oscillations (no limit cycle)\\
+Prey only & unstable ($c_1=0.05<0.080$) & \alert{limit cycle}\\
+Predator only & unstable ($c_2=0.05<0.071$) & \alert{limit cycle}\\
+\textbf{Both} & $E^*=(0.165,\,1.342)$ stable, $\lambda=-0.031\pm0.647i$ & \textbf{damped oscillations $\to E^*$}\\
+\bottomrule
+\end{tabular}\\[8pt]
+\textbf{Reading a phase plane:}
+\begin{itemize}\setlength\itemsep{2pt}
+\item \textcolor{OrangeMain}{orange} curve = prey nullcline ($\dot u=0$: arrows horizontal), \textcolor{BlueC}{blue} curve = predator nullcline ($\dot v=0$: arrows vertical)
+\item the equilibrium is their crossing; orbits turn counter-clockwise around it
+\item a \alert{closed curve} = limit cycle (sustained oscillation), an \alert{inward spiral} = stable focus
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical checks of the analysis}
+\begin{columns}[T]
+\column{.5\textwidth}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Check (Python)} & \textbf{Result}\\
+\midrule
+dimensional vs.\ rescaled ODE (max error) & $6\times10^{-10}$\\
+Jacobian vs.\ finite differences & $10^{-10}$\\
+unique $E^*$ on $1600$ pairs $(\eps_1,\eps_2)$ & \cmark\\
+Hopf curve: $\operatorname{tr}=0$, $\det>0$ & \cmark\\
+$\dot V$ formulas vs.\ numerics & $7\times10^{-10}$\\
+random initial data $\to E^*$ (benchmark) & 150/150\\
+\bottomrule
+\end{tabular}
+\column{.5\textwidth}
+\begin{block}{Take-away}
+Every analytical statement of this talk is checked numerically by the supplied code (\texttt{verify.py}). Integration is done in $\ln u,\ln v$ so that populations stay strictly positive even when they become tiny.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Hopf bifurcation: oscillation $\to$ stabilization}
+\centering
+\includegraphics[width=.9\linewidth]{hopf.png}\\[-2pt]
+{\scriptsize The bifurcation is numerically \alert{supercritical}: the cycle amplitude shrinks continuously to zero at $c_1^H$, and near/far initial data reach the same attractor (no bistability).}
+\end{frame}
+
+%=====================================================================
+\section{New results: both species}
+\begin{frame}{New results -- what we solve}
+\begin{block}{Task}
+Establish \textbf{nonlinear} stability criteria for \emph{simultaneous} immigration and extend the study to the density-dependent regime $c_1/x$, $c_2/y$.
+\end{block}
+\begin{enumerate}\setlength\itemsep{4pt}
+\item \textbf{Lyapunov function} $V$ around $E^*$: explicit sufficient condition + estimate of the basin of attraction
+\item \textbf{Density-dependent immigration}: non-dimensionalization, existence of $E^*$, stability, closed-form Hopf curve
+\item \textbf{Two-parameter stability maps} in the $(c_1,c_2)$-plane (Python)
+\item \textbf{Critical comparison} with the single-species results of Tahara et al.\ (2018)
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Lyapunov function: construction and orbital derivative}
+Volterra-type function with a weight chosen to \alert{cancel the cross term}:
+\[
+V(u,v)=\Big(u-\us-\us\ln\tfrac{u}{\us}\Big)+\frac{1+\us}{\beta}\Big(v-\vs-\vs\ln\tfrac{v}{\vs}\Big)\ \ge 0 .
+\]
+Subtracting the equilibrium equations from $\dot u/u$ and $\dot v/v$:
+\[
+\boxed{\ \dot V=-(u-\us)^2\Big[\frac{\eps_1}{u\,\us}-\frac{\vs}{(1+u)(1+\us)}\Big]-\frac{1+\us}{\beta}\,\frac{\eps_2\,(v-\vs)^2}{v\,\vs}\ }
+\]
+\begin{itemize}
+\item The $v$-term is always $\le0$ ($\eps_2>0$): \alert{predator immigration} makes it strictly negative.
+\item The bracket is positive iff $u\,\us\,\vs<\eps_1(1+u)(1+\us)$, which (using $\us\vs=(1+\us)(\us+\eps_1)$) simplifies to $\ \boxed{u<\eps_1/\us}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Theorem 3 -- stabilization by simultaneous immigration (nonlinear)}
+\begin{block}{Theorem 3}
+If $\ \eps_1>\us^{2}\ $, then $\E$ is asymptotically stable, and every orbit starting in
+\[\Omega=\{V<c^*\},\qquad c^*=u_c-\us-\us\ln\frac{u_c}{\us},\quad u_c=\frac{\eps_1}{\us},\]
+converges to $\E$.
+\end{block}
+\emph{Proof.} On $\Omega\subset\{u<u_c\}$ we have $\dot V\le0$, with equality only at $\E$. The sublevel sets of $V$ are compact in the open quadrant ($V\to\infty$ at the axes and at infinity), so $\Omega$ is bounded and forward invariant; LaSalle's invariance principle gives convergence to $\E$. \hfill $\square$
+\begin{alertblock}{Remark}
+Since $\us<u_0$, $\ \eps_1^{H}(\us)<\us^2$: the Lyapunov region lies \emph{inside} the exact stability region. The benchmark $(\eps_1=0.025<\us^2=0.027)$ is stable but just outside the Lyapunov guarantee -- the criterion is sufficient, not necessary.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Lyapunov function in action}
+\centering
+\includegraphics[width=\linewidth]{lyapunov.png}\\[-2pt]
+{\scriptsize $(c_1,c_2)=(0.25,0.25)$. Left: guaranteed basin $\{V<c^*\}$ with three orbits started inside; centre: $V$ decays monotonically; right: $\dot V\le0$ along the orbit.}
+\end{frame}
+
+\begin{frame}{Density-dependent immigration $c_1/x,\ c_2/y$: model and equilibrium}
+Same scalings, with $\eta_1=\dfrac{h^2c_1}{r},\ \ \eta_2=\dfrac{a^2c_2}{r^3}$:
+\[
+\dot u=u-\frac{uv}{1+u}+\frac{\eta_1}{u},\qquad \dot v=\beta\frac{uv}{1+u}-\delta v+\frac{\eta_2}{v}.
+\]
+Nullclines: $\ v=(1+u)\big(1+\tfrac{\eta_1}{u^2}\big)$ and $v^2=\dfrac{\eta_2(1+u)}{\delta-(\beta-\delta)u}$ $\Rightarrow$ roots of
+\[F(u)=(1+u)\big(\delta-(\beta-\delta)u\big)\Big(1+\frac{\eta_1}{u^2}\Big)^2=\eta_2 \quad\text{on }(0,u_0).\]
+\begin{block}{Theorem 4}
+For $\beta>\delta$, $\eta_1,\eta_2>0$ there is \textbf{at least one} positive equilibrium, always with $\us<u_0$ ($F\to\infty$ as $u\to0^+$, $F\to0$ as $u\to u_0^-$). It is \textbf{unique} if $\eta_1\ge u_0^3/4$ (then $F'<0$), and numerically unique for all 900 tested pairs.
+\end{block}
+\end{frame}
+
+\begin{frame}{Density-dependent case: stability, Hopf curve, Lyapunov}
+\[
+J_{11}=\frac{\us\vs}{(1+\us)^2}-\frac{2\eta_1}{\us^2},\quad J_{22}=-\frac{2\eta_2}{\vs^2}\ \Rightarrow\
+\operatorname{tr}J=\frac{(1+2(\beta-\delta))\us^3-2\delta\us^2-\eta_1(2+\us)}{\us^2(1+\us)}
+\]
+\begin{columns}[T]
+\column{.5\textwidth}
+\begin{block}{Hopf curve (closed form)}
+\[\eta_1^{H}(\us)=\frac{\us^2\big[(1+2(\beta-\delta))\us-2\delta\big]}{2+\us}\]
+Stable iff $\eta_1>\eta_1^H(\us)$; $\det J>0$ was checked on 2500 equilibria.
+\end{block}
+\column{.5\textwidth}
+\begin{block}{Lyapunov (same $V$)}
+The cross term cancels again. If $\us^3<\eta_1(2+\us)$ then $\dot V\le0$ for $u\le u_c$,
+\[u_c=\frac{\eta_1(1+\us)+\sqrt{\eta_1^2(1+\us)^2+4\us^3\eta_1}}{2\us^2}.\]
+\end{block}
+\end{columns}
+\textbf{Thresholds} are much lower than for constant immigration: $c_1^*=\dfrac{r\,u_0^3}{(2+u_0)h^2}=0.0145$ (predator-free) and $c_2^*=0.0243$.
+\end{frame}
+
+\begin{frame}{Density-dependent immigration: simulations ($c_1=c_2=0.05$)}
+\centering
+\includegraphics[width=\linewidth]{dd.png}\\[-2pt]
+{\scriptsize Stable focus, $\lambda=-0.413\pm0.677i$. Right: below the Hopf threshold ($c_1=c_2=0.004$) the oscillations persist for a long time, above it ($0.05$) they are damped at once.}
+\end{frame}
+
+\begin{frame}{Two-parameter stability maps in the $(c_1,c_2)$-plane}
+\centering
+\includegraphics[width=.93\linewidth]{stabmap.png}\\[-2pt]
+{\scriptsize Orange: unstable $E^*$ (limit cycle). Light green: exact stability region. Dark green: Lyapunov-guaranteed. Red curve: closed-form Hopf curve.}
+\end{frame}
+
+\begin{frame}{Critical synthesis: single-species vs.\ simultaneous immigration}
+\small
+\begin{tabular}{@{}l@{\hspace{6pt}}p{4.7cm}@{\hspace{6pt}}p{6.3cm}@{}}
+\toprule
+ & \textbf{Single species (Tahara et al.)} & \textbf{Simultaneous (this work, Type II)}\\
+\midrule
+Stability of $E^*$ & reported for small immigration & needs \alert{thresholds}: prey only $c_1>0.080$; predator only $c_2>0.071$; both: Hopf curve\\
+Below threshold & -- & supercritical Hopf $\Rightarrow$ stable \alert{limit cycle}\\
+Synergy & -- & nearly additive (curve just below the straight line)\\
+Nonlinear result & local analysis & Lyapunov basin estimate if $\eps_1>\us^2$\\
+Density-dependent & four types studied & thresholds $3$--$5\times$ smaller (0.0145, 0.0243)\\
+Too much predator input & -- & $\eps_2>\delta$: prey go extinct, $v\to\eps_2/\delta$\\
+\bottomrule
+\end{tabular}\\[6pt]
+{\footnotesize \emph{Caveat:} we could not reproduce stabilization by \emph{arbitrarily small} single-species immigration in the dimensionless Type~II system; this may depend on the parameter ranges of the original paper and should be checked against it.}
+\end{frame}
+
+\begin{frame}{Conclusions and remaining open directions}
+\begin{block}{What we proved and verified}
+\begin{itemize}\setlength\itemsep{1pt}
+\item 7 parameters $\to$ 4; positive invariance; \textbf{unique} $E^*$ for any $c_1,c_2>0$
+\item Exact criterion $\eps_1>\us[(1+\beta-\delta)\us-\delta]$ and \textbf{closed-form Hopf curve} (supercritical)
+\item Lyapunov function: $\eps_1>\us^2\Rightarrow$ stability with explicit basin; density-dependent analogue
+\end{itemize}
+\end{block}
+\textbf{Still open:} rigorous \emph{global} stability on the whole quadrant (numerically 150/150 orbits converge); Holling Type~III; uniqueness of $E^*$ for density-dependent immigration in general; stochastic and delayed immigration.
+\vspace{4pt}
+\begin{center}\Large\textcolor{OrangeMain}{Thank you -- Questions?}\end{center}
+\end{frame}
+
+\begin{frame}{References}
+\footnotesize
+\begin{itemize}\setlength\itemsep{3pt}
+\item {\' E}.\ Diz-Pita, M.~V.\ Otero-Espinar, \emph{Predator--Prey Models: A Review of Some Recent Advances}, Mathematics \textbf{9} (2021), 1783.
+\item T.~Tahara et al., \emph{Asymptotic stability of a modified Lotka--Volterra model with small immigrations}, Sci.\ Rep.\ \textbf{8} (2018), 7029.
+\item J.~Sugie, Y.~Saito, \emph{Uniqueness of limit cycles in a Rosenzweig--MacArthur model with prey immigration}, SIAM J.\ Appl.\ Math.\ \textbf{72} (2012), 299--316.
+\item M.~L.\ Rosenzweig, R.~H.\ MacArthur, \emph{Graphical representation and stability conditions of predator--prey interactions}, Am.\ Nat.\ \textbf{97} (1963), 209--223.
+\item Python code, figures and LaTeX sources: supplied in the project archive.
+\end{itemize}
+\end{frame}
+
+%=====================================================================
+\appendix
+\begin{frame}{Backup: algebra for $\operatorname{tr}J$ and $\det J$ (constant immigration)}
+With $\vs=\dfrac{(1+\us)(\us+\eps_1)}{\us}$ and $\eps_2=\dfrac{(\us+\eps_1)(\delta-(\beta-\delta)\us)}{\us}$:
+\[
+J_{11}=\frac{\us\vs}{(1+\us)^2}-\frac{\eps_1}{\us}=\frac{\us+\eps_1}{1+\us}-\frac{\eps_1}{\us},\qquad
+J_{22}=-\frac{\eps_2}{\vs}=-\frac{\delta-(\beta-\delta)\us}{1+\us}.
+\]
+\[
+\operatorname{tr}J=\frac{\us(\us+\eps_1)-\eps_1(1+\us)-\us(\delta-(\beta-\delta)\us)}{\us(1+\us)}=\frac{(1+\beta-\delta)\us^2-\delta\us-\eps_1}{\us(1+\us)}.
+\]
+\[
+\det J=J_{11}J_{22}+\frac{\beta\us\vs}{(1+\us)^3}=\frac{(\beta-\delta)\us^2+\delta\eps_1}{\us(1+\us)}>0\quad(\text{symbolic simplification, verified in Python}).
+\]
+\end{frame}
+
+\begin{frame}{Backup: reaching $u<\eps_1/\us$ in $\dot V$}
+$\dot V$'s $u$-coefficient is $\dfrac{\vs}{(1+u)(1+\us)}-\dfrac{\eps_1}{u\us}\le0 \iff u\,\us\vs\le\eps_1(1+u)(1+\us)$.\\[4pt]
+Insert $\us\vs=(1+\us)(\us+\eps_1)$ and divide by $(1+\us)$:
+\[u(\us+\eps_1)\le\eps_1(1+u)\iff u\,\us\le\eps_1 \iff u\le\frac{\eps_1}{\us}.\]
+Nonempty neighbourhood of $\E$ iff $\us<\eps_1/\us$, i.e.\ $\eps_1>\us^2$ ($\iff J_{11}<0$).\\[8pt]
+\textbf{Why the cross term vanishes:} the $(u-\us)(v-\vs)$ coefficient is $\dfrac{1}{1+u}\Big(-1+\dfrac{B\beta}{1+\us}\Big)$ with $V$-weight $B$; $B=\dfrac{1+\us}{\beta}$ makes it zero.
+\end{frame}
+
+\end{document}
